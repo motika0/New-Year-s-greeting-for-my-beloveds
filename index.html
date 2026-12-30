@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#110f0f">
+  <title>С Новым годом!</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <button id="mute" type="button" hidden></button>
+
+  <main>
+    <section id="intro" class="scene active">
+      <div class="stamp" aria-hidden="true"><b>ПОЧТА</b><span id="year"></span><small>с праздником</small></div>
+      <h1 class="ransom" id="introTitle">Вам открытка!</h1>
+      <div class="gift" id="gift"><svg class="art" viewBox="0 0 400 440" aria-hidden="true">
+        <defs><pattern id="gin" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#f6ecd2"/><rect width="7" height="14" fill="#c8261e" opacity=".65"/><rect width="14" height="7" fill="#c8261e" opacity=".65"/></pattern><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#111" opacity=".35"/></pattern></defs>
+        <g class="tree"><path d="M200 46 254 132 232 130 290 218 262 214 330 312 292 308 352 388 48 388 108 308 70 312 138 214 110 218 168 130 146 132Z" fill="#1f6b43" stroke="#f6ecd2" stroke-width="8" stroke-linejoin="miter"/>
+        <path d="M200 46 254 132 232 130 290 218 262 214 330 312 292 308 352 388 48 388 108 308 70 312 138 214 110 218 168 130 146 132Z" fill="url(#dots)"/>
+        <path d="M150 160q50 30 100 6M112 250q90 50 176 2M84 340q112 52 232-4" fill="none" stroke="#f0d58a" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <circle cx="172" cy="150" r="9" fill="#d32b23" stroke="#f6ecd2" stroke-width="2"/><circle cx="232" cy="186" r="9" fill="#f0b323" stroke="#f6ecd2" stroke-width="2"/><circle cx="140" cy="232" r="9" fill="#2b6fb3" stroke="#f6ecd2" stroke-width="2"/><circle cx="204" cy="252" r="9" fill="#d32b23" stroke="#f6ecd2" stroke-width="2"/><circle cx="268" cy="270" r="9" fill="#e9e0c8" stroke="#f6ecd2" stroke-width="2"/><circle cx="120" cy="300" r="9" fill="#f0b323" stroke="#f6ecd2" stroke-width="2"/>
+        </g>
+        <g class="star"><path d="M200 6l11 29 31 1-24 20 8 30-26-17-26 17 8-30-24-20 31-1z" fill="#d32b23" stroke="#f6ecd2" stroke-width="5"/>
+        </g>
+        <g class="ball"><g transform="translate(62 96) rotate(-10)">
+          <path d="M0 -96V-44" stroke="#d32b23" stroke-width="5"/>
+          <circle r="44" fill="#d9d3c4" stroke="#d32b23" stroke-width="6"/>
+          <path d="M-38 -14Q0 8 40 -10M-40 12Q0 34 36 20" fill="none" stroke="#4a4540" stroke-width="10"/>
+          <circle r="44" fill="url(#dots)"/>
+        </g>
+        </g>
+        <g class="clock"><g transform="translate(336 112) rotate(9)">
+          <circle cx="-30" cy="-40" r="14" fill="#c8261e"/><circle cx="30" cy="-40" r="14" fill="#c8261e"/>
+          <circle r="47" fill="#f6ecd2" stroke="#c8261e" stroke-width="8"/>
+          <path d="M0 -36v8" stroke="#171313" stroke-width="3" transform="rotate(0)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(30)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(60)"/><path d="M0 -36v8" stroke="#171313" stroke-width="3" transform="rotate(90)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(120)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(150)"/><path d="M0 -36v8" stroke="#171313" stroke-width="3" transform="rotate(180)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(210)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(240)"/><path d="M0 -36v8" stroke="#171313" stroke-width="3" transform="rotate(270)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(300)"/><path d="M0 -36v4" stroke="#171313" stroke-width="3" transform="rotate(330)"/>
+          <path d="M0 0L-12 -28M0 0L0 -30" stroke="#171313" stroke-width="5" stroke-linecap="round"/>
+          <circle r="5" fill="#c8261e"/>
+        </g>
+        </g>
+        <g class="glow-ray"><path d="M200 300 90 150 150 140ZM200 300 185 110 225 112ZM200 300 260 142 316 160Z" fill="#ffe9a0"/></g>
+        <g>
+          <rect x="112" y="312" width="176" height="116" fill="url(#gin)" stroke="#f6ecd2" stroke-width="7"/>
+          <rect x="186" y="312" width="28" height="116" fill="#c8261e"/>
+        </g>
+        <g class="lid">
+          <rect x="100" y="286" width="200" height="38" fill="url(#gin)" stroke="#f6ecd2" stroke-width="7"/>
+          <rect x="186" y="286" width="28" height="38" fill="#c8261e"/>
+          <path d="M200 286C130 218 106 282 192 286ZM200 286C270 218 294 282 208 286Z" fill="#c8261e" stroke="#f6ecd2" stroke-width="5"/>
+          <circle cx="200" cy="282" r="13" fill="#9e1b15"/>
+        </g>
+        <g class="fruit"><g fill="#f08a1d" stroke="#f6ecd2" stroke-width="5">
+          <circle cx="70" cy="398" r="33"/><circle cx="330" cy="402" r="29"/><circle cx="366" cy="420" r="18"/>
+        </g>
+        <path d="M70 366q12-22 34-16-8 20-34 16M330 374q-10-20-32-16 8 18 32 16" fill="#2e7d4c"/>
+      </g>
+        </svg></div>
+      <button class="btn" id="open" type="button">Открыть подарок</button>
+    </section>
+
+    <section id="card" class="scene" hidden aria-live="polite">
+      <p class="progress" id="progress"></p>
+      <h2 class="ransom" id="name"></h2>
+      <div class="gallery" id="photos"></div>
+      <div class="postcard">
+        <p class="script">С Новым годом!</p>
+        <p class="greeting" id="greeting"></p>
+      </div>
+      <button class="btn" id="next" type="button">Далее</button>
+    </section>
+
+    <section id="final" class="scene" hidden>
+      <h2 class="ransom big" id="finalTitle"></h2>
+      <p class="hurray" aria-hidden="true">УРА! УРА! УРА!</p>
+      <div class="gallery" id="finalPhotos"></div>
+      <div class="postcard">
+        <p class="script" id="finalYear"></p>
+        <p class="greeting" id="finalText"></p>
+      </div>
+      <button class="btn" id="restart" type="button">Начать заново</button>
+    </section>
+  </main>
+
+  <noscript>Включите JavaScript, чтобы увидеть поздравление.</noscript>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

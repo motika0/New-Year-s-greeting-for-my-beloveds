@@ -1,0 +1,1 @@
+Фото: 1-1.jpg, 1-2.jpg, 2-1.jpg ... final-1.jpg (подробнее в README.md)
