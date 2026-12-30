@@ -50,12 +50,57 @@
     });
   }
 
+  const VIDEO = ["mp4", "webm", "mov", "MP4", "MOV"];
+  const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
+
+  function videoExists(src) {
+    // на сайте достаточно спросить сервер, есть ли файл
+    if (location.protocol.startsWith("http")) {
+      return fetch(src, { method: "HEAD" }).then((r) => r.ok).catch(() => false);
+    }
+    return new Promise((resolve) => {
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      video.onloadedmetadata = () => resolve(true);
+      video.onerror = () => resolve(false);
+      video.src = src;
+    });
+  }
+
   async function findOne(base) {
     for (const ext of EXT) {
       const src = base + "." + ext;
       if (await exists(src)) return src;
     }
+    for (const ext of VIDEO) {
+      const src = base + "." + ext;
+      if (await videoExists(src)) return src;
+    }
     return null;
+  }
+
+  // Видео крутится без звука; если включить звук, мелодия замолкает
+  function makeVideo(src, label) {
+    const video = document.createElement("video");
+    video.muted = video.defaultMuted = true;
+    video.loop = video.autoplay = video.controls = video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("aria-label", label);
+    video.preload = "auto";
+    video.src = src;
+    ["volumechange", "play", "pause"].forEach((e) => video.addEventListener(e, checkVideoSound));
+    return video;
+  }
+
+  function checkVideoSound() {
+    const loud = Array.from(document.querySelectorAll("video"))
+      .some((v) => !v.paused && !v.muted && v.volume > 0);
+    sound.duck(loud);
+  }
+
+  function stopVideos() {
+    document.querySelectorAll("video").forEach((v) => v.pause());
+    sound.duck(false);
   }
 
   // Ищем по порядку до первого пропущенного номера
@@ -93,10 +138,14 @@
       const wrap = document.createElement("div");
       wrap.className = "photo";
       const frame = document.createElement("figure");
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = alt + " " + (i + 1);
-      frame.append(img);
+      if (isVideo(src)) {
+        frame.append(makeVideo(src, alt + " " + (i + 1)));
+      } else {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = alt + " " + (i + 1);
+        frame.append(img);
+      }
       if (el.id === "finalPhotos") {
         frame.className = "festive";
         ["★", "❄", "❄", "★"].forEach((sign, k) => {
@@ -115,6 +164,7 @@
       wrap.append(frame);
       return wrap;
     }));
+    el.querySelectorAll("video").forEach((v) => v.play().catch(() => {}));
   }
 
   function highlight(el, text, name) {
@@ -143,6 +193,7 @@
 
   function show(next, prepare) {
     busy = true;
+    stopVideos();
     const current = $(scene);
     current.classList.remove("active");
     setTimeout(() => {
@@ -411,14 +462,16 @@
     const boomsOn = CONFIG.fireworks && CONFIG.fireworksSound;
     const button = $("mute");
     let ac = null, noise = null, master = null;
-    let started = false, muted = false, show = false;
+    let started = false, muted = false, show = false, ducked = false;
     let step = 0, nextTime = 0, timer = 0;
 
     function track(src, volume) {
-      const t = { el: new Audio(), ready: false };
+      const t = { el: new Audio(), ready: false, failed: false };
+      t.el.addEventListener("error", () => { t.failed = true; }, { once: true });
       t.el.loop = true;
       t.el.volume = volume;
       t.el.addEventListener("canplay", () => { t.ready = true; apply(); }, { once: true });
+      t.el.preload = "auto";
       t.el.src = src;
       return t;
     }
@@ -451,7 +504,7 @@
     }
 
     function schedule() {
-      if (!musicOn || music.ready || ac.state !== "running") return;
+      if (!musicOn || !music.failed || ac.state !== "running") return;
       if (nextTime < ac.currentTime) nextTime = ac.currentTime + 0.05;
       while (nextTime < ac.currentTime + 0.6) {
         const [freq, len] = song[step];
@@ -504,14 +557,14 @@
     }
 
     function play(t, wanted) {
-      if (wanted && t.ready) {
+      if (wanted && !t.failed) {
         const p = t.el.play();
         if (p) p.catch(() => {});
       } else t.el.pause();
     }
 
     function apply() {
-      const on = started && !muted && !document.hidden;
+      const on = started && !muted && !ducked && !document.hidden;
       if (ac) {
         if (on) ac.resume();
         else ac.suspend();
@@ -563,6 +616,11 @@
     let auto = 0;
     return {
       unlock, boom, whistle,
+      duck(value) {
+        if (ducked === value) return;
+        ducked = value;
+        apply();
+      },
       start() {
         show = true;
         crackle.el.currentTime = 0;
